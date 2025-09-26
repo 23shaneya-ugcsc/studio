@@ -28,8 +28,8 @@ const currencyFormatter = (value: number) =>
 
 export function ResultsDisplay({ principal, interest, totalValue }: ResultsDisplayProps) {
   const chartData = [
-    { name: 'Principal', value: principal, fill: 'var(--color-principal)' },
-    { name: 'Interest', value: interest, fill: 'var(--color-interest)' },
+    { name: 'Principal', value: principal, fill: 'var(--color-Principal)' },
+    { name: 'Interest', value: interest, fill: 'var(--color-Interest)' },
   ];
 
   const chartConfig = {
