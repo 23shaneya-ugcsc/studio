@@ -14,12 +14,13 @@ interface InvestmentFormProps {
   setInterestRate: (value: number) => void;
   years: number;
   setYears: (value: number) => void;
+  currency: string;
 }
 
-const currencyFormatter = (value: number) =>
+const currencyFormatter = (value: number, currency: string) =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'INR',
+    currency: currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(value);
@@ -31,6 +32,7 @@ export function InvestmentForm({
   setInterestRate,
   years,
   setYears,
+  currency,
 }: InvestmentFormProps) {
   
   const handleInputChange = (setter: (value: number) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,7 +60,7 @@ export function InvestmentForm({
             <Input
               id="investment"
               type="text"
-              value={currencyFormatter(investment)}
+              value={currencyFormatter(investment, currency)}
               onChange={handleInputChange(setInvestment)}
               className="text-lg font-semibold"
             />
@@ -66,8 +68,8 @@ export function InvestmentForm({
           <Slider
             value={[investment]}
             onValueChange={(value) => setInvestment(value[0])}
-            max={1000000}
-            step={1000}
+            max={currency === 'INR' ? 1000000 : 15000}
+            step={currency === 'INR' ? 1000 : 100}
             aria-label="Investment Amount Slider"
           />
         </div>

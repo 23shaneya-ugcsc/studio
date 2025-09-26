@@ -16,17 +16,18 @@ interface ResultsDisplayProps {
   principal: number;
   interest: number;
   totalValue: number;
+  currency: string;
 }
 
-const currencyFormatter = (value: number) =>
-  new Intl.NumberFormat('en-IN', {
+const currencyFormatter = (value: number, currency: string) =>
+  new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'INR',
+    currency: currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(value);
 
-export function ResultsDisplay({ principal, interest, totalValue }: ResultsDisplayProps) {
+export function ResultsDisplay({ principal, interest, totalValue, currency }: ResultsDisplayProps) {
   const chartData = [
     { name: 'Principal', value: principal, fill: 'hsl(var(--chart-1))' },
     { name: 'Interest', value: interest, fill: 'hsl(var(--chart-2))' },
@@ -42,6 +43,8 @@ export function ResultsDisplay({ principal, interest, totalValue }: ResultsDispl
       color: 'hsl(var(--chart-2))',
     },
   } satisfies ChartConfig;
+  
+  const customCurrencyFormatter = (value: number) => currencyFormatter(value, currency);
 
   return (
     <Card className="shadow-lg">
@@ -51,16 +54,16 @@ export function ResultsDisplay({ principal, interest, totalValue }: ResultsDispl
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div className="space-y-4">
-            <ResultCard title="Invested Amount" value={principal} />
-            <ResultCard title="Estimated Returns" value={interest} />
-            <ResultCard title="Total Value" value={totalValue} isTotal />
+            <ResultCard title="Invested Amount" value={principal} currency={currency} />
+            <ResultCard title="Estimated Returns" value={interest} currency={currency} />
+            <ResultCard title="Total Value" value={totalValue} isTotal currency={currency} />
           </div>
           <div className="h-[250px] w-full">
             <ChartContainer config={chartConfig} className="w-full h-full">
               <PieChart accessibilityLayer>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel formatter={(value) => currencyFormatter(value as number)} />}
+                  content={<ChartTooltipContent hideLabel formatter={(value) => customCurrencyFormatter(value as number)} />}
                 />
                 <Pie data={chartData} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="80%" strokeWidth={2}>
                   {chartData.map((entry) => (
@@ -77,11 +80,15 @@ export function ResultsDisplay({ principal, interest, totalValue }: ResultsDispl
   );
 }
 
-const ResultCard = ({ title, value, isTotal = false }: { title: string; value: number; isTotal?: boolean }) => (
-  <div className={`p-4 rounded-lg ${isTotal ? 'bg-primary/10' : 'bg-secondary/50'} flex justify-between items-center`}>
-    <p className={`text-sm ${isTotal ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>{title}</p>
-    <p className={`text-lg font-semibold ${isTotal ? 'text-primary' : 'text-foreground'}`}>
-      <NumberTicker value={value} formatter={currencyFormatter} />
-    </p>
-  </div>
-);
+const ResultCard = ({ title, value, isTotal = false, currency }: { title: string; value: number; isTotal?: boolean; currency: string; }) => {
+  const customCurrencyFormatter = (value: number) => currencyFormatter(value, currency);
+
+  return (
+    <div className={`p-4 rounded-lg ${isTotal ? 'bg-primary/10' : 'bg-secondary/50'} flex justify-between items-center`}>
+      <p className={`text-sm ${isTotal ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>{title}</p>
+      <p className={`text-lg font-semibold ${isTotal ? 'text-primary' : 'text-foreground'}`}>
+        <NumberTicker value={value} formatter={customCurrencyFormatter} />
+      </p>
+    </div>
+  );
+};
